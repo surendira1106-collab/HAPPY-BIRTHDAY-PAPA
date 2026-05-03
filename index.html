@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise for Papa</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;700&family=Pacifico&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #fff0f3;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            border: 2.5px solid #ffb3c1;
+            position: relative;
+            z-index: 10;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Password UI */
+        .pass-img {
+            width: 150px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        .pass-header {
+            font-size: 20px;
+            color: #d63384;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .chance-text {
+            font-size: 12px;
+            color: #ff4d6d;
+            margin-bottom: 20px;
+        }
+
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dot {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #ffb3c1;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: #ff4d6d;
+            border-color: #ff4d6d;
+            transform: scale(1.2);
+        }
+
+        .dot.wrong {
+            background: #ff0000;
+            border-color: #ff0000;
+            animation: shake 0.3s;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 220px;
+            margin: 0 auto;
+        }
+
+        .key {
+            background: #fffafa;
+            border: 1.5px solid #ffccd5;
+            padding: 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            color: #d63384;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+
+        .key:active {
+            background: #ff4d6d;
+            color: white;
+            transform: scale(0.9);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* General Styles */
+        .papa-header {
+            font-family: 'Pacifico', cursive;
+            font-size: 32px;
+            color: #d63384;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .main-img {
+            width: 100%;
+            max-width: 180px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .final-photo-frame {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 15px;
+            border: 6px solid #ff4d6d;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .final-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Animations */
+        .heart-particle {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            top: -20px;
+            animation: fall linear forwards;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .confetti {
+            position: absolute;
+            z-index: 20;
+            animation: confetti-fall 4s ease-out forwards;
+            border-radius: 50%;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="pass-page" class="container">
+        <img src="panda.gif.webp" class="pass-img"
+            onerror="this.src='https://media.tenor.com/7A_A_7uY-60AAAAM/stitch-cute.gif'">
+        <div class="pass-header">Locked with Love</div>
+        <div class="chance-text" id="status-text">Attempts left: 3</div>
+        <div class="dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        <div class="keypad">
+            <button class="key" onclick="press(1)">1</button><button class="key" onclick="press(2)">2</button><button
+                class="key" onclick="press(3)">3</button>
+            <button class="key" onclick="press(4)">4</button><button class="key" onclick="press(5)">5</button><button
+                class="key" onclick="press(6)">6</button>
+            <button class="key" onclick="press(7)">7</button><button class="key" onclick="press(8)">8</button><button
+                class="key" onclick="press(9)">9</button>
+            <button class="key" onclick="del()">←</button><button class="key" onclick="press(0)">0</button>
+        </div>
+    </div>
+
+    <div id="page1" class="container hidden">
+        <span class="papa-header">Happy birthday papa</span>
+        <img src="asking.gif.webp" class="main-img"
+            onerror="this.src='https://media.tenor.com/u_n_oR0_JmEAAAAM/milk-and-mocha-bear.gif'">
+        <h1>I made something special for you, wanna see it?</h1>
+        <button class="btn" onclick="celebrateAndGo('page2')">YES</button>
+        <button class="btn" style="background:#f48fb1" onclick="showPage('page-no')">NO</button>
+    </div>
+
+    <div id="page-no" class="container hidden">
+        <img src="sad.gif.webp" class="main-img">
+        <h1>Why did you click no? 🥺</h1>
+        <button class="btn" onclick="showPage('page1')">Try Again</button>
+    </div>
+
+    <div id="page2" class="container hidden">
+        <img src="birthday.gif.webp" class="main-img"
+            onerror="this.src='https://media.tenor.com/IsI_m_X_vE8AAAAM/milk-and-mocha-happy-birthday.gif'">
+        <h1>Happy Birthday! I am your gift! 🎂🎁</h1>
+        <button class="btn" onclick="showPage('page3')">NEXT</button>
+    </div>
+
+    <div id="page3" class="container hidden">
+        <h1 style="text-decoration: underline;">My Wish For You ❤️</h1>
+        <p style="font-family: 'Dancing Script', cursive; font-size: 24px; color: #ff4d6d;">"You are the most beautiful
+            gift life has ever given me..."</p>
+        <p style="font-size: 14px; color: #555;">Your smile makes my entire world bright. Thank you for being in my
+            life.<br><br><strong>Happy Birthday, My Everything! 💍💖</strong></p>
+        <button class="btn" onclick="showPage('page4')">NEXT</button>
+    </div>
+
+    <div id="page4" class="container hidden">
+        <img src="hug.gif.webp" class="main-img"
+            onerror="this.src='https://media.tenor.com/vH_fMvL1f7kAAAAM/milk-and-mocha-hug.gif'">
+        <h1>Virtual hug for ya! I MISS YOU ❤️</h1>
+        <button class="btn" onclick="showPage('page5')">NEXT</button>
+    </div>
+
+    <div id="page5" class="container hidden">
+        <div class="final-photo-frame">
+            <img src="love.jpg.jpeg">
+        </div>
+        <h1>Will you be mine?</h1>
+        <p style="font-weight: bold; color: #ff4d6d; font-size: 26px; margin: 5px 0;">06/05/2006</p>
+    </div>
+
+    <script>
+        let code = "";
+        const target = "1106";
+        let attempts = 3;
+        let isLocked = false;
+
+        function press(num) {
+            if (isLocked || code.length >= 4) return;
+            code += num;
+            updateDots();
+            if (code.length === 4) {
+                if (code === target) unlockSuccess();
+                else handleWrong();
+            }
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((d, i) => {
+                if (i < code.length) d.classList.add('active');
+                else d.classList.remove('active');
+            });
+        }
+
+        function handleWrong() {
+            attempts--;
+            const status = document.getElementById('status-text');
+            const dots = document.querySelectorAll('.dot');
+            document.getElementById('pass-page').style.animation = "shake 0.3s";
+            dots.forEach(d => d.classList.add('wrong'));
+
+            if (attempts > 0) {
+                status.innerText = "Incorrect! Attempts left: " + attempts;
+                setTimeout(() => {
+                    code = "";
+                    updateDots();
+                    document.getElementById('pass-page').style.animation = "";
+                    dots.forEach(d => d.classList.remove('wrong'));
+                }, 600);
+            } else {
+                status.innerText = "Locked! Refresh to try again.";
+                isLocked = true;
+            }
+        }
+
+        function del() {
+            if (isLocked || code.length === 0) return;
+            code = code.slice(0, -1);
+            updateDots();
+        }
+
+        function unlockSuccess() {
+            const passPage = document.getElementById('pass-page');
+            passPage.classList.add('fade-out');
+            setTimeout(() => {
+                passPage.classList.add('hidden');
+                const p1 = document.getElementById('page1');
+                p1.classList.remove('hidden');
+                p1.classList.add('fade-in');
+            }, 600);
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            const next = document.getElementById(id);
+            next.classList.remove('hidden');
+            next.classList.add('fade-in');
+        }
+
+        // Falling Hearts
+        setInterval(() => {
+            const h = document.createElement('div');
+            h.classList.add('heart-particle');
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }, 300);
+
+        // Grand Confetti Celebration
+        function celebrateAndGo(id) {
+            const colors = ['#ff4d6d', '#ffd700', '#ffffff', '#d63384'];
+            for (let i = 0; i < 150; i++) {
+                const c = document.createElement('div');
+                c.classList.add('confetti');
+                const size = Math.random() * 10 + 5 + 'px';
+                c.style.width = size; c.style.height = size;
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.top = -Math.random() * 20 + 'vh';
+                c.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4500);
+            }
+            showPage(id);
+        }
+    </script>
+</body>
+
+</html>
